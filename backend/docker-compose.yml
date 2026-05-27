@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  # ১. PostgreSQL Database (আপনার সেটিংস অনুযায়ী কনফিগার করা হয়েছে)
+  postgres:
+    image: postgres:15-alpine
+    container_name: food_delivery_db
+    environment:
+      POSTGRES_USER: postgres # আপনার URL এর ইউজার
+      POSTGRES_PASSWORD: akash007 # আপনার URL এর পাসওয়ার্ড
+      POSTGRES_DB: food_delivery # আপনার URL এর ডাটাবেস নাম
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    # স্বাস্থ্য চেক (Health Check) - ডকার বুঝবে ডাটাবেস রেডি কিনা
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U postgres" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # ২. Redis Cache
+  redis:
+    image: redis:alpine
+    container_name: food_delivery_redis
+    ports:
+      - "6379:6379"
+    command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru
+
+  # ৩. RabbitMQ Message Queue
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: food_delivery_mq
+    environment:
+      RABBITMQ_DEFAULT_USER: admin
+      RABBITMQ_DEFAULT_PASS: admin123
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+
+volumes:
+  postgres_data:
+  rabbitmq_data:

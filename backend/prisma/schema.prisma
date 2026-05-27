@@ -1,7 +1,7 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
+// // This is your Prisma schema file,
+// // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
-// Get a free hosted Postgres database in seconds: `npx create-db`
+// // Get a free hosted Postgres database in seconds: `npx create-db`
 
 generator client {
   provider = "prisma-client"
@@ -11,3 +11,167 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+model User {
+  id String @id @default(uuid())
+  name String
+  email String @unique
+  isAdmin Boolean @default(false)
+  password String
+  role String @default("user")
+  avatar String @default("")
+  phone String @default("")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+     model URLShortener {
+        id String @id @default(uuid())
+        originalUrl String
+        code String @unique
+        clicks Int @default(0)
+        createdAt DateTime @default(now())
+     }
+
+model Product {
+  id            String    @id @default(uuid())
+  name          String
+  slug          String    @unique
+  description   String
+  price         Decimal   @db.Decimal(10, 2)
+  originalPrice Decimal?  @db.Decimal(10, 2)
+  category      String
+  unit          String?
+  stock         Int       @default(0)
+  isOrganic     Boolean   @default(false)
+  rating        Float     @default(0)
+  reviewCount   Int       @default(0)
+  images        ProductImage[]
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  deletedAt     DateTime?
+
+  @@index([category])
+  @@index([name])
+  @@index([slug])
+  @@index([category, price])
+  @@index([isActive, deletedAt])
+}
+
+model ProductImage {
+  id        String   @id @default(uuid())
+  productId String
+  url       String
+  sortOrder Int      @default(0)
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+//  model User {
+//   id        String      @id @default(uuid())
+//   name      String
+//   email     String   @unique
+//   isAdmin  Boolean  @default(false)
+//   password  String
+//   role      String   @default("user")
+//   avatar    String @default("")
+//   phone    String @default("")
+//   createdAt DateTime @default(now())
+//   updatedAt DateTime @updatedAt
+//   // addresses
+//   addresses Addresses[]
+//   orders Order[]
+//   // orders
+//  }
+
+//  model Addresses {
+//   id String @id @default(uuid())
+//   userId String
+//   label String
+//   address String
+//   state String
+//   zip String
+//   isDefault Boolean @default(false)
+//   lat Float
+//   lng Float
+//   createdAt DateTime @default(now())
+//   updatedAt DateTime @updatedAt
+//   user User @relation(fields:[userId], references:[id], onDelete: Cascade)
+//   @@index([userId])
+//  }
+
+//  model Product {
+//   id String @id @default(uuid())
+//   name String
+//   description String
+//   price Float
+//   image String
+//   originalPrice Float? @default(0)
+//   category String
+//   unit String?
+//   stock Int? @default(0)
+//   isOrganic Boolean? @default(false)
+//   rating Float? @default(0)
+//   reviewCount Int? @default(0)
+//   createdAt DateTime @default(now())
+//   updatedAt DateTime @updatedAt
+//  }
+
+//  model Order {
+//   id String @id @default(uuid())
+//   userId String
+//   total Float
+//   status String @default("pending")
+//   user User @relation(fields:[userId], references:[id], onDelete: Cascade)
+//   subtotal Float
+//   tax Float?
+//   deliveryFee Float? @default(0)
+//   items Json
+//   shippingAddress Json
+//   paymentMethod String @default("card")
+//   statusHistory Json
+//   deliverPartnerId String?
+//   // delivery partner relation
+//   DeliveryPartner DeliveryPartner? @relation(fields:[deliverPartnerId], references:[id])
+//    deliveryOtp String?
+//    liveLocation Json?
+//    isPaid Boolean @default(false)
+//    createdAt DateTime @default(now())
+//    updatedAt DateTime @updatedAt
+//  }
+
+//  model DeliveryPartner {
+//   id String @id @default(uuid())
+//   name String
+//   email String
+//   password String
+//   phone String
+//   vehicleType String? @default("bike")
+//   isActive Boolean? @default(true)
+  
+//   createdAt DateTime @default(now())
+//   updatedAt DateTime @updatedAt
+//   orders Order[]
+//  }
+
+
